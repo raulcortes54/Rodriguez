@@ -1,7 +1,35 @@
 {% extends 'layout.html' %}
 {% block titulo %} ADMINISTRADOR {% endblock %}
 {% block contenido %}
+<div class="container">
+  
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">ID</th>
+      <th scope="col">NOMBRE</th>
+      <th scope="col">CORREO</th>
+      <th scope="col">CLAVE</th>
+      <th scope="col">PERFIL</th>
+      <th scope="col" colspan="2">BOTON AGREGAR</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in usuarios %}
+    <tr>
+      <th scope="row">{{ u[0] }}</th>
+      <td>{{ u[1]}}</td>
+      <td>{{ u[2] }}</td>
+      <td>{{ u[3]|truncate(20) }}</td>
+      <td>{{ u[4] }}</td>
+      <td>BOTON EDITAR</td>
+      <td>BOTON ELIMINAR</td>
+    </tr>
+    {% endfor %}
 
+  </tbody>
+</table>
+</div>
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
         <div class="hero-shape hero-shape--1" aria-hidden="true"></div>
