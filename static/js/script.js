@@ -1,47 +1,22 @@
 /* =========================================================
    PEPITO'S STORE — SCRIPT.JS
-   1. Utilidades / estado
-   2. Menú móvil (hamburguesa)
-   3. Buscador móvil
-   4. Carrito de compras
-   5. Favoritos
-   6. Notificaciones (toast)
-   7. Animaciones de scroll (IntersectionObserver)
-   8. Hero: parallax ligero
-   9. Scroll suave para anclas
+   Igual que en ShadowNox, el JavaScript solo anima y controla
+   la interfaz; el registro y el login los hace Python (Flask).
+
+   1. Menú móvil (hamburguesa)
+   2. Buscador móvil
+   3. Ventanas modales (iniciar sesión / registro)
+   4. Menú desplegable (dropdown del administrador)
+   5. Ver / ocultar contraseña
+   6. Animaciones de scroll (IntersectionObserver)
+   7. Hero: parallax ligero
+   8. Scroll suave para anclas
    ========================================================= */
 
 (function () {
     'use strict';
 
-    /* ============ 1. UTILIDADES / ESTADO ============ */
-    const STORAGE_KEYS = {
-        cart: 'pepitos-cart',
-        favorites: 'pepitos-favorites'
-    };
-
-    function readStorage(key, fallback) {
-        try {
-            const raw = localStorage.getItem(key);
-            return raw ? JSON.parse(raw) : fallback;
-        } catch (err) {
-            console.warn('No se pudo leer localStorage:', err);
-            return fallback;
-        }
-    }
-
-    function writeStorage(key, value) {
-        try {
-            localStorage.setItem(key, JSON.stringify(value));
-        } catch (err) {
-            console.warn('No se pudo escribir en localStorage:', err);
-        }
-    }
-
-    let cart = readStorage(STORAGE_KEYS.cart, []);
-    let favorites = readStorage(STORAGE_KEYS.favorites, []);
-
-    /* ============ 2. MENÚ MÓVIL (HAMBURGUESA) ============ */
+    /* ============ 1. MENÚ MÓVIL (HAMBURGUESA) ============ */
     const hamburger = document.getElementById('hamburger');
     const navMenu = document.getElementById('nav-menu');
     const navClose = document.getElementById('nav-close');
@@ -80,7 +55,7 @@
         if (e.key === 'Escape') closeMenu();
     });
 
-    /* ============ 3. BUSCADOR MÓVIL ============ */
+    /* ============ 2. BUSCADOR MÓVIL ============ */
     const searchToggle = document.getElementById('search-toggle');
     const searchForm = document.querySelector('.search-form');
     if (searchToggle && searchForm) {
@@ -96,101 +71,69 @@
         });
     }
 
-    /* ============ 4. CARRITO DE COMPRAS ============ */
-    const cartCountEl = document.getElementById('cart-count');
-
-    function updateCartBadge() {
-        const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-        cartCountEl.textContent = totalItems;
-        cartCountEl.classList.remove('bump');
-        // Forzar reflow para reiniciar la animación
-        void cartCountEl.offsetWidth;
-        cartCountEl.classList.add('bump');
+    /* ============ 3. VENTANAS MODALES ============ */
+    function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        document.querySelectorAll('.modal.is-open').forEach(closeModal);
+        closeMenu();
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-abierto');
     }
 
-    function addToCart(id, name, price, buttonEl) {
-        const existing = cart.find((item) => item.id === id);
-        if (existing) {
-            existing.qty += 1;
-        } else {
-            cart.push({ id, name, price, qty: 1 });
-        }
-        writeStorage(STORAGE_KEYS.cart, cart);
-        updateCartBadge();
-        showToast(`${name} se agregó al carrito`);
-
-        if (buttonEl) {
-            const originalText = buttonEl.dataset.originalText || buttonEl.textContent;
-            buttonEl.dataset.originalText = originalText;
-            buttonEl.textContent = 'Agregado ✓';
-            buttonEl.classList.add('is-added');
-            setTimeout(() => {
-                buttonEl.textContent = originalText;
-                buttonEl.classList.remove('is-added');
-            }, 1600);
-        }
+    function closeModal(modal) {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-abierto');
     }
 
-    document.querySelectorAll('.btn--cart').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const { id, name, price } = btn.dataset;
-            addToCart(id, name, Number(price), btn);
+    document.querySelectorAll('[data-modal-open]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal(el.dataset.modalOpen);
         });
     });
 
-    /* ============ 5. FAVORITOS ============ */
-    const favCountEl = document.getElementById('fav-count');
-
-    function updateFavBadge() {
-        favCountEl.textContent = favorites.length;
-        favCountEl.classList.remove('bump');
-        void favCountEl.offsetWidth;
-        favCountEl.classList.add('bump');
-    }
-
-    function toggleFavorite(id, buttonEl) {
-        const index = favorites.indexOf(id);
-        const isNowFavorite = index === -1;
-
-        if (isNowFavorite) {
-            favorites.push(id);
-        } else {
-            favorites.splice(index, 1);
-        }
-
-        writeStorage(STORAGE_KEYS.favorites, favorites);
-        updateFavBadge();
-
-        buttonEl.setAttribute('aria-pressed', String(isNowFavorite));
-        buttonEl.classList.add('pop');
-        setTimeout(() => buttonEl.classList.remove('pop'), 350);
-
-        showToast(isNowFavorite ? 'Agregado a favoritos' : 'Eliminado de favoritos');
-    }
-
-    document.querySelectorAll('.fav-toggle').forEach((btn) => {
-        const id = btn.dataset.id;
-        if (favorites.includes(id)) {
-            btn.setAttribute('aria-pressed', 'true');
-        }
-        btn.addEventListener('click', () => toggleFavorite(id, btn));
+    document.querySelectorAll('[data-modal-close]').forEach((el) => {
+        el.addEventListener('click', () => closeModal(el.closest('.modal')));
     });
 
-    /* ============ 6. NOTIFICACIONES (TOAST) ============ */
-    const toastEl = document.getElementById('toast');
-    let toastTimer = null;
+    // Si Flask mandó un mensaje (contraseña incorrecta / usuario inexistente), abrir el modal de login
+    document.querySelectorAll('.modal').forEach((modal) => {
+        if (modal.querySelector('.alert')) openModal(modal.id);
+    });
 
-    function showToast(message) {
-        if (!toastEl) return;
-        toastEl.textContent = message;
-        toastEl.classList.add('is-visible');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-            toastEl.classList.remove('is-visible');
-        }, 2200);
-    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') document.querySelectorAll('.modal.is-open').forEach(closeModal);
+    });
 
-    /* ============ 7. ANIMACIONES DE SCROLL ============ */
+    /* ============ 4. MENÚ DESPLEGABLE ============ */
+    document.querySelectorAll('.dropdown-toggle').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = btn.closest('.dropdown').classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', String(isOpen));
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.dropdown')) {
+            document.querySelectorAll('.dropdown.is-open').forEach((d) => d.classList.remove('is-open'));
+        }
+    });
+
+    /* ============ 5. VER / OCULTAR CONTRASEÑA ============ */
+    document.querySelectorAll('.js-toggle-pwd').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = btn.parentElement.querySelector('input');
+            const visible = input.type === 'text';
+            input.type = visible ? 'password' : 'text';
+            btn.textContent = visible ? 'Ver' : 'Ocultar';
+        });
+    });
+
+    /* ============ 6. ANIMACIONES DE SCROLL ============ */
     const revealEls = document.querySelectorAll('.reveal');
 
     if ('IntersectionObserver' in window) {
@@ -220,7 +163,7 @@
         revealEls.forEach((el) => el.classList.add('active'));
     }
 
-    /* ============ 8. HERO: PARALLAX LIGERO ============ */
+    /* ============ 7. HERO: PARALLAX LIGERO ============ */
     const heroFigure = document.getElementById('hero-figure');
     const hero = document.getElementById('hero');
 
@@ -235,7 +178,7 @@
         }, { passive: true });
     }
 
-    /* ============ 9. SCROLL SUAVE PARA ANCLAS ============ */
+    /* ============ 8. SCROLL SUAVE PARA ANCLAS ============ */
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
         anchor.addEventListener('click', (e) => {
             const targetId = anchor.getAttribute('href');
@@ -250,8 +193,4 @@
             }
         });
     });
-
-    /* ============ INICIALIZACIÓN ============ */
-    updateCartBadge();
-    updateFavBadge();
 })();

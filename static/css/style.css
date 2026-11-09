@@ -14,6 +14,9 @@
    11. Footer
    12. Animaciones
    13. Responsive
+   14. Botones extra, alertas y formularios
+   15. Modales (iniciar sesión / registro)
+   16. Menú desplegable y usuario en sesión
    ========================================================= */
 
 /* ============ 1. VARIABLES ============ */
@@ -225,7 +228,7 @@ p { color: var(--color-texto-suave); }
     white-space: nowrap;
 }
 .logo span { color: var(--color-acento); }
-.logo--footer { font-size: 1.6rem; }
+.logo--footer { font-size: 1.6rem; color: #fff; }
 
 .hamburger {
     display: none;
@@ -880,4 +883,240 @@ p { color: var(--color-texto-suave); }
     h2 { font-size: 1.7rem; }
     .hero-title { font-size: clamp(2.4rem, 13vw, 3.2rem); }
     .icon-btn { width: 36px; height: 36px; }
+}
+
+/* ============ 14. BOTONES EXTRA, ALERTAS Y FORMULARIOS ============ */
+.btn--sm { padding: 10px 20px; font-size: 0.78rem; }
+.btn--block { width: 100%; }
+.header-auth { margin-left: 4px; }
+.nav-solo-movil { display: none; }
+
+/* Alertas (mismas clases que ShadowNox: alert alert-danger) */
+.alert {
+    border-radius: var(--radio-sm);
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-top: 6px;
+}
+.alert-danger {
+    background: #fff0ee;
+    color: #b3261e;
+    border-left: 4px solid var(--color-acento);
+}
+
+.form-pepitos { display: flex; flex-direction: column; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-texto-suave);
+}
+.form-pepitos input:not([type="checkbox"]) {
+    width: 100%;
+    font-size: 0.92rem;
+    color: var(--color-texto);
+    background: var(--color-gris-card);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color var(--transicion), background var(--transicion);
+}
+.form-pepitos input:not([type="checkbox"]):focus { border-color: var(--color-acento); background: #fff; }
+
+.input-pwd { position: relative; }
+.input-pwd input { padding-right: 70px !important; }
+.input-pwd .js-toggle-pwd {
+    position: absolute;
+    right: 8px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--color-texto-suave);
+    padding: 6px 8px;
+}
+.input-pwd .js-toggle-pwd:hover { color: var(--color-acento); }
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--color-texto-suave);
+    cursor: pointer;
+}
+.form-check input { width: 17px; height: 17px; accent-color: var(--color-acento); }
+.form-check a { color: var(--color-acento); font-weight: 700; }
+
+/* ============ 15. MODALES ============ */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transicion), visibility var(--transicion);
+}
+.modal.is-open { opacity: 1; visibility: visible; }
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+}
+
+.modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background: var(--color-secundario);
+    border-radius: var(--radio-lg);
+    padding: clamp(26px, 5vw, 38px);
+    box-shadow: var(--sombra-lg);
+    transform: translateY(26px) scale(0.97);
+    transition: transform var(--transicion);
+}
+.modal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: var(--color-acento);
+}
+.modal.is-open .modal-card { transform: none; }
+
+.modal-title { font-size: clamp(2rem, 6vw, 2.5rem); margin: 6px 0 22px; }
+
+.modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--color-primario);
+    transition: background var(--transicion), transform var(--transicion);
+}
+.modal-close:hover { background: var(--color-gris-card); transform: rotate(90deg); }
+
+.modal-footer-text { text-align: center; font-size: 0.86rem; margin-top: 20px; }
+.modal-footer-text a { color: var(--color-acento); font-weight: 800; }
+
+body.modal-abierto { overflow: hidden; }
+
+/* ============ 16. MENÚ DESPLEGABLE Y USUARIO EN SESIÓN ============ */
+.dropdown { position: relative; }
+.dropdown-toggle { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
+.caret {
+    width: 7px; height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform var(--transicion);
+}
+.dropdown.is-open .caret { transform: rotate(-135deg) translateY(-1px); }
+
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    min-width: 210px;
+    background: var(--color-secundario);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-md);
+    box-shadow: var(--sombra-md);
+    padding: 8px;
+    z-index: 300;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity var(--transicion), transform var(--transicion), visibility var(--transicion);
+}
+.main-nav ul .dropdown-menu { display: block; }
+.dropdown.is-open .dropdown-menu { opacity: 1; visibility: visible; transform: none; }
+
+.dropdown-item {
+    display: block;
+    padding: 10px 14px;
+    border-radius: var(--radio-sm);
+    font-weight: 700;
+    font-size: 0.88rem;
+    transition: background var(--transicion), color var(--transicion);
+}
+.dropdown-item:hover { background: var(--color-gris-card); color: var(--color-acento); }
+.dropdown-divider { border: none; border-top: 1px solid var(--color-borde); margin: 6px 0; }
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 999px;
+    background: var(--color-gris-card);
+    color: var(--color-primario);
+    font-weight: 800;
+    font-size: 0.82rem;
+    margin-left: 4px;
+}
+.user-chip--admin { background: var(--color-primario); color: #fff; }
+.user-chip--admin svg { color: var(--color-acento); }
+.user-chip__name {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Responsive de las secciones nuevas */
+@media (max-width: 1440px) {
+    .header-inner { gap: 16px; }
+    .main-nav ul { gap: 14px; }
+    .nav-link { font-size: 0.8rem; }
+    .header-auth { padding: 9px 14px; font-size: 0.7rem; }
+    .user-chip__name { max-width: 100px; }
+    .search-form { display: none; }
+    #search-toggle { display: flex; }
+}
+
+@media (max-width: 1180px) {
+    .header-inner { gap: 12px; }
+    .main-nav ul { gap: 10px; }
+    .nav-link { font-size: 0.72rem; }
+    .user-chip__name { display: none; }
+    .user-chip { padding: 9px 12px; }
+}
+
+@media (max-width: 760px) {
+    .nav-solo-movil { display: block; }
+    .header-auth { display: none; }
+    .header-actions { margin-left: auto; }
+    .user-chip__name { display: none; }
+    .user-chip { padding: 9px 12px; }
+    .main-nav:not(.is-open) { box-shadow: none; }
+
+    .main-nav .dropdown-toggle { width: 100%; justify-content: space-between; }
+    .main-nav .dropdown-menu {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        box-shadow: none;
+        border: none;
+        padding: 0 0 0 12px;
+        margin-top: 0;
+    }
+    .main-nav ul .dropdown-menu { display: none; }
+    .main-nav ul .dropdown.is-open .dropdown-menu { display: block; }
+    .main-nav .dropdown-menu li { width: 100%; }
 }
