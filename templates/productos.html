@@ -1,0 +1,219 @@
+{% extends 'layout.html' %}
+{% block titulo %} PRODUCTOS {% endblock %}
+{% block contenido %}
+
+<section class="admin-users">
+    <div class="container">
+
+        {% with mensajes = get_flashed_messages() %}
+            {% if mensajes %}
+                {% for m in mensajes %}
+                    <div class="alert alert-success" role="alert">
+                        {{m}}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="admin-users__head">
+            <h1 class="admin-users__title">Productos</h1>
+            <!-- Boton Agregar -->
+            <button type="button" class="btn btn--primary btn--sm" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                <i class="fa-solid fa-plus"></i> Agregar
+            </button>
+        </div>
+
+        <form action="{{ url_for('reporteProducto') }}" method="get" target="_blank"
+              class="d-flex flex-wrap gap-2 align-items-end mb-4" aria-label="Reporte de productos">
+            <label class="d-flex flex-column gap-1">
+                Categoría
+                <select name="id_categoria" class="form-select">
+                    <option value="">Todas</option>
+                    {% for c in categorias %}
+                    <option value="{{ c[0] }}">{{ c[1] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="d-flex flex-column gap-1">
+                Existencias
+                <select name="existencias" class="form-select">
+                    <option value="todos">Todos</option>
+                    <option value="disponibles">Con stock</option>
+                    <option value="agotados">Agotados</option>
+                </select>
+            </label>
+            <button type="submit" name="descargar" value="0" class="btn btn--primary btn--sm">Ver reporte PDF</button>
+            <button type="submit" name="descargar" value="1" class="btn btn--ghost btn--sm">Descargar PDF</button>
+        </form>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Imagen</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">Precio</th>
+                        <th scope="col">Stock</th>
+                        <th scope="col" class="admin-table__actions">Editar</th>
+                        <th scope="col" class="admin-table__actions">Eliminar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in productos %}
+                    <tr>
+                        <th scope="row">{{p[0]}}</th>
+                        <td>
+                            {% if p[5] %}
+                            <img src="{{ url_for('static', filename='img/' ~ p[5]) }}" alt="{{p[1]}}" class="admin-table__thumb" loading="lazy">
+                            {% endif %}
+                        </td>
+                        <td>{{p[1]}}</td>
+                        <td>{% for c in categorias %}{% if c[0] == p[6] %}{{c[1]}}{% endif %}{% endfor %}</td>
+                        <td>${{p[3]}}</td>
+                        <td>{{p[4]}}</td>
+                        <td class="admin-table__actions">
+                            <!-- Boton Editar -->
+                            <button type="button" class="table-action" data-bs-toggle="modal" data-bs-target="#updateModal{{p[0]}}" aria-label="Editar {{p[1]}}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                        <td class="admin-table__actions">
+                            <!-- Boton Borrar -->
+                            <button type="button" class="table-action table-action--danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{p[0]}}" aria-label="Eliminar {{p[1]}}">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8">Todavía no hay productos registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Modal insert -->
+<div class="modal fade custom-modal" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content custom-modal__content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="exampleModalLabel">Agregar producto</h2>
+                <button type="button" class="custom-modal__close" data-bs-dismiss="modal" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{url_for('iProducto')}}" method="post" enctype="multipart/form-data" class="form-pepitos">
+                    <div class="form-group">
+                        <label for="prodNombre">Nombre</label>
+                        <input type="text" name="nombre" id="prodNombre" maxlength="150" placeholder="Nombre del producto" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodDescripcion">Descripción</label>
+                        <textarea name="descripcion" id="prodDescripcion" rows="3" placeholder="Describe el producto..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodPrecio">Precio</label>
+                        <input type="number" name="precio" id="prodPrecio" min="0" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodStock">Stock</label>
+                        <input type="number" name="stock" id="prodStock" min="0" step="1" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodCategoria">Categoría</label>
+                        <select name="id_categoria" id="prodCategoria" required>
+                            <option value="" selected disabled>Selecciona una categoría</option>
+                            {% for c in categorias %}
+                            <option value="{{c[0]}}">{{c[1]}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prodImagen">Imagen</label>
+                        <input type="file" name="imagen" id="prodImagen" accept="image/*" required>
+                    </div>
+                    <div class="custom-modal__actions">
+                        <button type="button" class="btn btn--outline btn--sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn--primary btn--sm">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for p in productos %}
+<!-- Modal update -->
+<div class="modal fade custom-modal" id="updateModal{{p[0]}}" tabindex="-1" aria-labelledby="updateModalLabel{{p[0]}}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content custom-modal__content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="updateModalLabel{{p[0]}}">Editar producto</h2>
+                <button type="button" class="custom-modal__close" data-bs-dismiss="modal" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form action="{{url_for('uProducto', id=p[0])}}" method="post" enctype="multipart/form-data" class="form-pepitos">
+                    <div class="form-group">
+                        <label for="updNombre{{p[0]}}">Nombre</label>
+                        <input type="text" name="nombre" id="updNombre{{p[0]}}" value="{{p[1]}}" maxlength="150" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="updDescripcion{{p[0]}}">Descripción</label>
+                        <textarea name="descripcion" id="updDescripcion{{p[0]}}" rows="3" required>{{p[2]}}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="updPrecio{{p[0]}}">Precio</label>
+                        <input type="number" name="precio" id="updPrecio{{p[0]}}" value="{{p[3]}}" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="updStock{{p[0]}}">Stock</label>
+                        <input type="number" name="stock" id="updStock{{p[0]}}" value="{{p[4]}}" min="0" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="updCategoria{{p[0]}}">Categoría</label>
+                        <select name="id_categoria" id="updCategoria{{p[0]}}" required>
+                            {% for c in categorias %}
+                            <option value="{{c[0]}}" {% if c[0] == p[6] %}selected{% endif %}>{{c[1]}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="updImagen{{p[0]}}">Imagen</label>
+                        <input type="file" name="imagen" id="updImagen{{p[0]}}" accept="image/*">
+                        <small class="custom-modal__text">Déjalo vacío para conservar {{p[5]}}</small>
+                    </div>
+                    <div class="custom-modal__actions">
+                        <button type="button" class="btn btn--outline btn--sm" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn--primary btn--sm">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal delete -->
+<div class="modal fade custom-modal" id="deleteModal{{p[0]}}" tabindex="-1" aria-labelledby="deleteModalLabel{{p[0]}}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content custom-modal__content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="deleteModalLabel{{p[0]}}">Eliminar</h2>
+                <button type="button" class="custom-modal__close" data-bs-dismiss="modal" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="custom-modal__text">¿Seguro que quieres eliminar <strong>{{p[1]}}</strong>?</p>
+                <form action="{{url_for('dProducto', id=p[0])}}" method="post" class="custom-modal__actions">
+                    <button type="button" class="btn btn--outline btn--sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn--danger btn--sm">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

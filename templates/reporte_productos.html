@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de productos | Rodríguez</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 1.6cm;
+      @bottom-left { content: "Rodríguez · Reporte de productos"; color: #64748b; font-size: 9pt; }
+      @bottom-right { content: "Página " counter(page) " de " counter(pages); color: #64748b; font-size: 9pt; }
+    }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #152238; }
+    h1 { color: #182f49; font-size: 22pt; margin-bottom: 3px; }
+    .sub { font-size: 9pt; color: #536479; margin: 0 0 15px; }
+    .resumen { background: #e9f0f7; padding: 10px 12px; margin-bottom: 15px; border-left: 4px solid #2563eb; }
+    table { border-collapse: collapse; width: 100%; }
+    thead { display: table-header-group; }
+    th { background: #193b60; color: #fff; padding: 8px; text-align: left; }
+    td { padding: 7px 8px; border-bottom: 1px solid #dce4ee; vertical-align: top; }
+    tbody tr:nth-child(even) { background: #f3f7fb; }
+    tr { break-inside: avoid; }
+    .numero { text-align: right; }
+    .vacio { text-align: center; padding: 30px; color: #68798c; }
+  </style>
+</head>
+<body>
+  <h1>Rodríguez · Reporte de productos</h1>
+  <p class="sub">Fecha de generación: {{ fecha.strftime('%d/%m/%Y a las %H:%M') }}</p>
+  <div class="resumen">
+    <strong>Total de productos:</strong> {{ productos|length }}
+    &nbsp; · &nbsp; <strong>Categoría:</strong> {{ categoria }}
+    &nbsp; · &nbsp; <strong>Existencias:</strong> {{ {'todos':'Todas', 'disponibles':'Con stock', 'agotados':'Agotados'}[existencias] }}
+    &nbsp; · &nbsp; <strong>Valor de inventario:</strong> ${{ '%.2f'|format(valor_inventario) }} MXN
+  </div>
+  {% if productos %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Categoría</th><th class="numero">Precio MXN</th><th class="numero">Stock</th></tr>
+    </thead>
+    <tbody>
+      {% for p in productos %}
+      <tr>
+        <td>{{ p[0] }}</td><td>{{ p[1] }}</td><td>{{ p[2]|truncate(85) }}</td><td>{{ p[5] }}</td>
+        <td class="numero">${{ '%.2f'|format(p[3]) }}</td><td class="numero">{{ p[4] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vacio">No se encontraron productos con estos filtros.</p>
+  {% endif %}
+</body>
+</html>

@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<!-- Bootstrap va en una capa (layer): así el CSS propio de Pepito's Store siempre tiene prioridad sobre él -->
+<style>@import url("{{ url_for('static',filename='css/bootstrap.min.css') }}") layer(bootstrap);</style>
 <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
 
 <script src="https://kit.fontawesome.com/1f0c3e5b6a.js" crossorigin="anonymous" defer></script> 
@@ -56,7 +58,7 @@
                 <label for="loginEmail">Correo electrónico</label>
                 <input type="email" name="correo" id="loginEmail" placeholder="tu@correo.com" autocomplete="email" required>
                 {% with mensajes = get_flashed_messages() %}
-                {% if mensajes  %}
+                {% if mensajes and not current_user.is_authenticated %}
                     {% for m in mensajes %}
                         <div class="alert alert-danger" role="alert">
                             {{m}}
@@ -123,6 +125,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="{{ url_for('static',filename='js/bootstrap.bundle.min.js') }}" defer></script>
 <script src="{{ url_for('static',filename='js/script.js') }}" defer></script>
 </body>
 </html>
